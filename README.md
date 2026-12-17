@@ -9,7 +9,7 @@ A pure Java syntax highlighting library that generates XHTML output from source 
 
 ## Features
 
-- **Pure Java Implementation** - No external dependencies for highlighting
+- **Pure Java Implementation** - Apache Commons IO is the only runtime dependency
 - **Multiple Language Support** - Java, Groovy, JavaScript, C++, XML, HTML, XHTML, LZX
 - **XHTML Output** - Clean, standards-compliant output
 - **Multi-byte Character Support** - Properly handles UTF-8 and other encodings
@@ -57,17 +57,19 @@ renderer.highlight("Example.java", input, output, "UTF-8", false);
 ### Command-line Usage
 
 ```bash
+# The jar has no Main-Class, so name the class and add Apache Commons IO (use ; instead of : on Windows)
+
 # Highlight a single file
-java -jar jhighlight.jar MyClass.java
+java -cp jhighlight.jar:commons-io.jar org.codelibs.jhighlight.JHighlight MyClass.java
 
 # Highlight all files in a directory
-java -jar jhighlight.jar src/
+java -cp jhighlight.jar:commons-io.jar org.codelibs.jhighlight.JHighlight src/
 
-# Specify output directory and encoding
-java -jar jhighlight.jar -d output -e UTF-8 src/
+# Specify output directory (it must already exist) and encoding
+java -cp jhighlight.jar:commons-io.jar org.codelibs.jhighlight.JHighlight -d output -e UTF-8 src/
 
 # Generate fragments instead of complete HTML documents
-java -jar jhighlight.jar --fragment MyClass.java
+java -cp jhighlight.jar:commons-io.jar org.codelibs.jhighlight.JHighlight --fragment MyClass.java
 ```
 
 ### Command-line Options
@@ -77,7 +79,7 @@ java -jar jhighlight.jar --fragment MyClass.java
 | `--verbose` | Output progress messages |
 | `--fragment` | Generate HTML fragments instead of complete documents |
 | `-d <dir>` | Specify destination directory for output files |
-| `-e <encoding>` | Specify file encoding (default: UTF-8) |
+| `-e <encoding>` | Specify file encoding (default: the JVM default charset) |
 
 ## Supported Languages
 
@@ -86,7 +88,7 @@ java -jar jhighlight.jar --fragment MyClass.java
 | Java | `.java` | `java` |
 | Groovy | `.groovy` | `groovy` |
 | BeanShell | `.bsh`, `.beanshell` | `beanshell` / `bsh` |
-| JavaScript | `.js` | (via factory) |
+| JavaScript | `.js` | not in the factory; use `new JavaScriptXhtmlRenderer()` |
 | C++ | `.cpp`, `.cxx`, `.c++` | `cpp` / `cxx` / `c++` |
 | XML | `.xml` | `xml` |
 | HTML | `.html`, `.htm` | `html` |
@@ -97,6 +99,7 @@ java -jar jhighlight.jar --fragment MyClass.java
 
 ```java
 import org.codelibs.jhighlight.renderer.XhtmlRendererFactory;
+import java.util.Set;
 
 Set<String> supportedTypes = XhtmlRendererFactory.getSupportedTypes();
 System.out.println("Supported types: " + supportedTypes);
@@ -133,9 +136,9 @@ If you're using Apache Tika (which depends on the original jhighlight), you'll n
 
 ### Package Changes
 
-This fork maintains the original package structure with additions:
+This fork moved the code to new packages:
 
-- Original packages: `com.uwyn.jhighlight.*`
+- Original packages: `com.uwyn.jhighlight.*` (only `renderer.Renderer` and `renderer.XhtmlRendererFactory` remain, deprecated, for backward compatibility)
 - New packages: `org.codelibs.jhighlight.*`
 
 Most classes are now available in the `org.codelibs.jhighlight` package for better namespace management.
@@ -170,17 +173,15 @@ The compiled JAR will be available in the `target/` directory.
 
 ### Using as a Servlet Filter
 
-```java
-import org.codelibs.jhighlight.servlet.HighlightFilter;
-
-// Configure in web.xml
+```xml
+<!-- Configure in web.xml. A request for /Foo.javas returns Foo.java highlighted. -->
 <filter>
     <filter-name>HighlightFilter</filter-name>
     <filter-class>org.codelibs.jhighlight.servlet.HighlightFilter</filter-class>
 </filter>
 <filter-mapping>
     <filter-name>HighlightFilter</filter-name>
-    <url-pattern>*.java</url-pattern>
+    <url-pattern>*.javas</url-pattern>
 </filter-mapping>
 ```
 
