@@ -19,6 +19,8 @@ A pure Java syntax highlighting library that generates XHTML output from source 
 
 ## Installation
 
+JHighlight 2.x requires Java 17 or higher. `HighlightFilter` uses Jakarta Servlet (`jakarta.servlet`).
+
 ### Maven
 
 ```xml
