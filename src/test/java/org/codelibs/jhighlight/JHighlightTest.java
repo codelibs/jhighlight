@@ -20,7 +20,7 @@ import org.junit.rules.TemporaryFolder;
 
 /**
  * Tests for the JHighlight CLI entry point.
- * Note: Tests that would trigger System.exit() are excluded to avoid JVM crashes.
+ * Note: Tests that trigger System.exit() run in their own JVM.
  */
 public class JHighlightTest {
 
