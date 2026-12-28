@@ -1,5 +1,7 @@
 package org.codelibs.jhighlight;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -18,7 +20,7 @@ import org.junit.rules.TemporaryFolder;
 
 /**
  * Tests for the JHighlight CLI entry point.
- * Note: Tests that would trigger System.exit() are excluded to avoid JVM crashes.
+ * Note: Tests that trigger System.exit() run in their own JVM.
  */
 public class JHighlightTest {
 
@@ -43,8 +45,18 @@ public class JHighlightTest {
         System.setOut(originalOut);
     }
 
-    // Note: testMainWithNoArguments is excluded because it calls System.exit(1)
-    // which crashes the test JVM
+    // main calls System.exit(1) on wrong arguments, so this runs it in its own JVM
+    @Test
+    public void testUsageNamesTheClassBecauseTheJarHasNoMainClass() throws Exception {
+        File usageFile = tempFolder.newFile("usage.txt");
+        Process process = new ProcessBuilder(new File(System.getProperty("java.home"), "bin/java").getPath(), "-cp",
+                System.getProperty("java.class.path"), JHighlight.class.getName()).redirectError(usageFile).start();
+        assertEquals(1, process.waitFor());
+
+        String usage = new String(Files.readAllBytes(usageFile.toPath()));
+        assertFalse(usage, usage.contains("java -jar"));
+        assertTrue(usage, usage.contains("java -cp jhighlight.jar" + File.pathSeparator + "commons-io.jar " + JHighlight.class.getName()));
+    }
 
     @Test
     public void testMainWithNonExistentFile() {

@@ -27,7 +27,8 @@ import org.codelibs.jhighlight.tools.FileUtils;
  * <p>Execute the highlighting with the following syntax:
  * <pre>java org.codelibs.jhighlight.JHighlight [--verbose] [--fragment] [-d destdir] [-e encoding] file|dir ...</pre>
  * <p>or
- * <pre>java -jar jhighlight.jar [--verbose] [--fragment] [-d destdir] [-e encoding] file|dir ...</pre>
+ * <pre>java -cp jhighlight.jar:commons-io.jar org.codelibs.jhighlight.JHighlight [--verbose] [--fragment] [-d destdir] [-e encoding] file|dir ...</pre>
+ * <p>with <code>;</code> instead of <code>:</code> on Windows.
  * <table>
  * <caption>Command-line options</caption>
  * <tr>
@@ -137,7 +138,8 @@ public class JHighlight
 			System.err.println("Usage :");
 			System.err.println("  java " + JHighlight.class.getName() + " [--verbose] [--fragment] [-d destdir] [-e encoding] file|dir ...");
 			System.err.println("or");
-			System.err.println("  java -jar jhighlight-" + JHighlightVersion.getVersion() + ".jar [--verbose] [--fragment] [-d destdir] [-e encoding] file|dir ...");
+			System.err.println("  java -cp jhighlight.jar" + File.pathSeparator + "commons-io.jar "
+					+ JHighlight.class.getName() + " [--verbose] [--fragment] [-d destdir] [-e encoding] file|dir ...");
 			System.err.println("Generates highlighted XHTML files from all Java and XML source files");
 			System.err.println("in the specified directories.");
 			System.err.println("  --verbose  Output messages about what the parser is doing");
