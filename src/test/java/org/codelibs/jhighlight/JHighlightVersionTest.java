@@ -1,5 +1,6 @@
 package org.codelibs.jhighlight;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -12,6 +13,12 @@ public class JHighlightVersionTest {
         String version = JHighlightVersion.getVersion();
         assertNotNull("Version should not be null", version);
         assertTrue("Version should not be empty", version.length() > 0);
+    }
+
+    @Test
+    public void testVersionIsTheOneOfTheBuild() {
+        // the generated pages name this version
+        assertEquals(System.getProperty("project.version"), JHighlightVersion.getVersion());
     }
 
     @Test
